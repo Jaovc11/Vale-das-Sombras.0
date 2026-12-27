@@ -1,0 +1,29 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abrir o projeto
+        run: unzip -o projeto.zip -d app-src
+      - name: Colocar o motor 3D dentro do app
+        run: |
+          cd app-src/app/src/main/assets
+          curl -fL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o three.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' index.html
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Compilar
+        run: cd app-src && gradle assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ValeDasCinzas-APK
+          path: app-src/app/build/outputs/apk/debug/app-debug.apk
